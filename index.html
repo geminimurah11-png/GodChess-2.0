@@ -1,0 +1,2193 @@
+
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>God Chess</title>
+  <meta name="application-name" content="God Chess" />
+  <meta name="apple-mobile-web-app-title" content="God Chess" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0b0e" />
+  <link id="appFavicon" rel="icon" type="image/png" href="logo.png" />
+  <link id="appAppleIcon" rel="apple-touch-icon" href="logo.png" />
+  <link id="appManifest" rel="manifest" href='data:application/manifest+json,{"name":"God%20Chess","short_name":"God%20Chess","display":"standalone","background_color":"%230b0b0e","theme_color":"%23ff4d8d"}' />
+  <style>
+    :root {
+      --accent: #ff4d8d;
+      --accent-soft: rgba(255, 77, 141, 0.16);
+      --accent-glow: rgba(255, 77, 141, 0.42);
+      --accent-text: #ffffff;
+      --bg: #0b0b0e;
+      --surface: #141419;
+      --surface-2: #1e1e26;
+      --border: #2c2c38;
+      --text: #f4f4f6;
+      --text-muted: #9e9eb0;
+      --board-light: #393746;
+      --board-dark: #23212e;
+      --last-move: rgba(250, 204, 21, 0.32);
+      --selected-sq: var(--accent-glow);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+    }
+
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f1f1f5;
+      --border: #e2e2ea;
+      --text: #16161d;
+      --text-muted: #5f5f73;
+      --board-light: #eeeaf4;
+      --board-dark: #8e86a2;
+      --last-move: rgba(250, 204, 21, 0.42);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0b0e;
+      color: #f4f4f6;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 1.5px solid var(--accent-glow);
+      overflow: hidden;
+      position: relative;
+      padding: 0;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .brand-title { font-size: 14px; font-weight: 800; line-height: 1.15; margin: 0; white-space: nowrap; }
+    .brand-sub { font-size: 10px; color: var(--text-muted); margin: 0; }
+    .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    /* Buttons & Chips */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-glow); }
+    .btn-icon { padding: 6px 9px; font-size: 13px; }
+    .chip {
+      padding: 4px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .chip:active { transform: scale(0.94); }
+    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* Cards & Layout */
+    .container { max-width: 1220px; margin: 0 auto; padding: 12px; width: 100%; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .main-grid { grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); }
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: viewFade 0.2s ease; }
+    @keyframes viewFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Board Column */
+    .board-col { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+    .status-strip {
+      width: 100%;
+      max-width: 530px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .turn-dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #888; background: #fff; flex-shrink: 0; }
+    .eval-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Feedback Banner */
+    .feedback-card {
+      width: 100%;
+      max-width: 530px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid var(--accent);
+      padding: 9px 11px;
+    }
+    .feedback-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .feedback-title { font-size: 12px; font-weight: 800; }
+    .feedback-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.3; }
+
+    /* Board + Eval Bar */
+    .board-stage {
+      width: 100%;
+      max-width: 530px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+    }
+    .eval-bar {
+      width: 16px;
+      border-radius: 10px;
+      background: #171720;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .eval-fill {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 50%;
+      background: #f4f4f6;
+      transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      touch-action: none;
+      user-select: none;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+    .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .sq.light { background: var(--board-light); }
+    .sq.dark { background: var(--board-dark); }
+    .sq.last::before, .sq.sel::before, .sq.chk::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .sq.last::before { background: var(--last-move); }
+    .sq.sel::before { background: var(--selected-sq); }
+    .sq.chk::before { background: radial-gradient(circle, rgba(239,68,68,0.92) 0%, rgba(239,68,68,0.22) 68%, transparent 100%); }
+    .coord { position: absolute; font-size: 9px; font-weight: 700; opacity: 0.65; pointer-events: none; z-index: 2; }
+    .coord-r { top: 2px; left: 3px; }
+    .coord-f { bottom: 1px; right: 3px; }
+    .dot {
+      position: absolute;
+      width: 26%;
+      height: 26%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      z-index: 3;
+    }
+    [data-theme="light"] .dot { background: rgba(15, 23, 42, 0.25); }
+    .ring {
+      position: absolute;
+      width: 84%;
+      height: 84%;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      z-index: 3;
+    }
+    [data-theme="light"] .ring { border-color: rgba(15, 23, 42, 0.28); }
+
+    .pieces-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+    .piece-node {
+      position: absolute;
+      top: 0; left: 0;
+      width: 12.5%;
+      height: 12.5%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+    }
+    .piece-node.dragging { transition: none !important; z-index: 20; }
+    .piece-node.fade-out { opacity: 0; }
+    .piece-svg { width: 88%; height: 88%; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.28)); }
+
+    #arrowSvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+    .arrow-line {
+      stroke-linecap: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: drawArr 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes drawArr { to { stroke-dashoffset: 0; } }
+
+    .badge-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+    .sq-badge {
+      position: absolute;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 3px;
+      border-radius: 9999px;
+      font-size: 9px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      transform: translate(-20%, -20%) scale(0);
+      animation: popBadge 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popBadge { to { transform: translate(-20%, -20%) scale(1); } }
+
+    /* Hints Strip */
+    .hints-grid {
+      width: 100%;
+      max-width: 530px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .hint-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-left: 4px solid var(--gold);
+    }
+    .hint-box.second { border-left-color: var(--green); }
+    .hint-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 900; flex-shrink: 0;
+      background: var(--gold); color: #111;
+    }
+    .hint-box.second .hint-num { background: var(--green); color: #fff; }
+    .hint-info { min-width: 0; flex: 1; }
+    .hint-top { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; font-weight: 800; }
+    .hint-note { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Controls Bar */
+    .ctrl-bar {
+      width: 100%;
+      max-width: 530px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+    }
+
+    /* Right Panel & Tabs */
+    .panel-col { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+    @media (min-width: 960px) {
+      .tabs { display: none; }
+      .tab-pane { display: flex; }
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .segmented button.active { background: var(--accent); color: var(--accent-text); }
+
+    /* Slider */
+    input[type="range"].slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 5px; }
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
+    .stat-lbl { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 17px; font-weight: 900; margin-top: 2px; }
+    .move-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .move-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .move-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); }
+    .move-table tr:last-child td { border-bottom: none; }
+
+    /* Sub-page Libraries (Stockfish & GM Mirror) */
+    .lib-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .lib-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .input-field {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--accent); }
+    .lib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .lib-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.16s ease;
+    }
+    .lib-card.active {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 58%);
+    }
+    .lib-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .lib-title { font-size: 13px; font-weight: 800; margin: 0; }
+    .lib-meta { font-size: 10px; color: var(--accent); font-weight: 700; }
+    .lib-desc { font-size: 11px; color: var(--text-muted); line-height: 1.38; margin: 0; }
+    .era-pill {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .dna-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 10px; }
+    .dna-bar { height: 5px; border-radius: 9999px; background: var(--surface-2); overflow: hidden; margin-top: 2px; }
+    .dna-fill { height: 100%; border-radius: 9999px; background: var(--accent); }
+
+    /* Theme Popover */
+    #themePopover {
+      position: fixed;
+      top: 58px;
+      right: 12px;
+      width: 260px;
+      max-width: calc(100vw - 24px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #themePopover.open { display: flex; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .swatch {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.1); }
+
+    /* Draggable Overlay HUD */
+    #overlayHud {
+      position: fixed;
+      top: 72px;
+      right: 14px;
+      width: 256px;
+      max-width: calc(100vw - 24px);
+      background: rgba(15, 15, 22, 0.92);
+      color: #f4f4f6;
+      border: 1px solid rgba(255, 77, 141, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+      z-index: 80;
+      display: none;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #overlayHud.open { display: block; }
+    #overlayHud.min #hudBody { display: none; }
+    .hud-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: rgba(30, 30, 42, 0.95);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      cursor: grab;
+      user-select: none;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .hud-body { padding: 10px; display: flex; flex-direction: column; gap: 7px; font-size: 11px; }
+    .hud-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); padding: 5px 8px; border-radius: 8px; }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: 100%; max-width: 340px; }
+    .promo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+
+    #toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translate(-50%, 80px);
+      background: #18181f;
+      color: #fff;
+      border: 1px solid var(--accent-glow);
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Compact / 9:16 Mode */
+    body.compact .brand-sub { display: none; }
+    body.compact .board-stage { max-width: 330px; }
+    body.compact .card { padding: 8px; }
+    body.compact .btn { padding: 5px 8px; font-size: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" id="brandLogoBox" title="God Chess">
+          <img id="brandLogoImg" src="logo.png" alt="God Chess Logo" />
+          <svg id="brandLogoFallback" viewBox="0 0 64 64" style="display:none;" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#141419" />
+            <circle cx="32" cy="32" r="24" fill="none" stroke="#ff4d8d" stroke-width="2.5" stroke-opacity="0.7" />
+            <path d="M16 42L12 22l12 10 8-16 8 16 12-10-4 20H16z" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round" />
+            <rect x="16" y="44" width="32" height="5" rx="2.5" fill="#ff4d8d" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">God Chess</h1>
+          <p class="brand-sub">Offline • 60fps • Material You &amp; GM Mirror</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="openSfBtn" class="btn btn-soft" type="button">⚙ <span id="hdrSfText">SF 19</span></button>
+        <button id="openGmBtn" class="btn btn-soft" type="button">👑 <span id="hdrGmText">Mirror</span></button>
+        <button id="overlayBtn" class="btn btn-accent" type="button">⧉ Overlay</button>
+        <button id="themeBtn" class="btn btn-icon" type="button" title="Tema &amp; Warna">🎨</button>
+        <button id="soundBtn" class="btn btn-icon" type="button" title="Suara">🔊</button>
+        <button id="compactBtn" class="btn btn-icon" type="button" title="Mode HP 9:16">📱</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- THEME POPOVER -->
+  <div id="themePopover">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:12px;">Tema &amp; Aksen HP</strong>
+      <button id="closeThemeBtn" class="btn btn-icon" type="button" style="padding:2px 7px;">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <button id="modeDarkBtn" class="btn btn-accent" type="button">🌙 Gelap</button>
+      <button id="modeLightBtn" class="btn" type="button">☀️ Terang</button>
+    </div>
+    <div class="swatches" id="swatchBox">
+      <button class="swatch active" type="button" data-color="#ff4d8d" style="background:#ff4d8d" title="Pink"></button>
+      <button class="swatch" type="button" data-color="#a855f7" style="background:#a855f7" title="Ungu"></button>
+      <button class="swatch" type="button" data-color="#10b981" style="background:#10b981" title="Hijau Emerald"></button>
+      <button class="swatch" type="button" data-color="#f97316" style="background:#f97316" title="Oranye"></button>
+      <button class="swatch" type="button" data-color="#ef4444" style="background:#ef4444" title="Merah Crimson"></button>
+      <button class="swatch" type="button" data-color="#0ea5e9" style="background:#0ea5e9" title="Biru Sky"></button>
+      <button class="swatch" type="button" data-color="#14b8a6" style="background:#14b8a6" title="Teal Cyan"></button>
+      <input id="customColorInput" type="color" value="#ff4d8d" style="width:28px;height:28px;border:none;background:none;cursor:pointer;padding:0;" title="Warna Kustom" />
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:9px;display:flex;flex-direction:column;gap:6px;">
+      <strong style="font-size:11px;">Logo Aplikasi God Chess</strong>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <label class="btn btn-soft" style="flex:1;cursor:pointer;text-align:center;">
+          🖼 Ganti Logo
+          <input id="logoUploadInput" type="file" accept="image/*" style="display:none;" />
+        </label>
+        <button id="logoResetBtn" class="btn" type="button" title="Reset Logo">↺</button>
+      </div>
+      <span style="font-size:9px;color:var(--text-muted);line-height:1.25;">Pilih gambar dari galeri HP/PC untuk langsung memperbarui logo &amp; ikon tab.</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+
+    <!-- VIEW 1: BOARD & ANALYSIS -->
+    <section id="boardView" class="view active">
+      <div class="main-grid">
+        <!-- LEFT: BOARD -->
+        <div class="board-col">
+          <div class="status-strip">
+            <div class="status-left">
+              <span id="turnDot" class="turn-dot"></span>
+              <strong id="statusText" style="font-size:12px;">Giliran Putih</strong>
+              <span id="thinkTag" class="era-pill" style="display:none;color:var(--accent);border-color:var(--accent);">Hitung...</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="arrowToggleBtn" class="chip active" type="button">⬈ Panah</button>
+              <span id="evalBadge" class="eval-pill mono">0.00</span>
+            </div>
+          </div>
+
+          <div class="card feedback-card" id="feedbackCard">
+            <div class="feedback-badge" id="fbBadge">•</div>
+            <div style="min-width:0;flex:1;">
+              <div class="feedback-title" id="fbTitle">Siap Menganalisis</div>
+              <div class="feedback-desc" id="fbDesc">Klik atau geser bidak untuk mulai bermain dan melihat dua panah rekomendasi.</div>
+            </div>
+          </div>
+
+          <div class="board-stage">
+            <div class="eval-bar"><div class="eval-fill" id="evalFill"></div></div>
+            <div class="board-wrap" id="boardWrap">
+              <div class="board-grid" id="boardGrid"></div>
+              <div class="pieces-layer" id="piecesLayer"></div>
+              <svg id="arrowSvg" viewBox="0 0 800 800" preserveAspectRatio="none"></svg>
+              <div class="badge-layer" id="badgeLayer"></div>
+            </div>
+          </div>
+
+          <div class="hints-grid">
+            <div class="card hint-box">
+              <div class="hint-num">1</div>
+              <div class="hint-info">
+                <div class="hint-top"><span id="h1San" class="mono">-</span><span id="h1Eval" class="mono" style="color:var(--gold);"></span></div>
+                <div class="hint-note" id="h1Note">Panah Emas • Utama</div>
+              </div>
+            </div>
+            <div class="card hint-box second">
+              <div class="hint-num">2</div>
+              <div class="hint-info">
+                <div class="hint-top"><span id="h2San" class="mono">-</span><span id="h2Eval" class="mono" style="color:var(--green);"></span></div>
+                <div class="hint-note" id="h2Note">Panah Hijau • Alternatif</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card ctrl-bar">
+            <button id="undoBtn" class="btn" type="button">◀ Undo</button>
+            <button id="resetBtn" class="btn btn-soft" type="button">↺ Reset</button>
+            <button id="flipBtn" class="btn" type="button">⇅ Balik</button>
+            <button id="botBtn" class="btn btn-accent" type="button">🤖 Bot: Off</button>
+            <button id="fenModalBtn" class="btn" type="button">FEN / PGN</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: CONTROLS & TABS -->
+        <div class="panel-col">
+          <div class="tabs">
+            <button class="tab-btn active" type="button" data-tab="analisis">Analisis</button>
+            <button class="tab-btn" type="button" data-tab="langkah">Langkah</button>
+            <button class="tab-btn" type="button" data-tab="mesin">Mesin</button>
+          </div>
+
+          <!-- PANE: MESIN -->
+          <div class="tab-pane" data-pane="mesin">
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:12px;">Mode Mesin &amp; Elo</strong>
+                <span id="activeEnginePill" class="era-pill" style="color:var(--accent);border-color:var(--accent);">Human-Like</span>
+              </div>
+              <div class="segmented">
+                <button id="segHuman" class="active" type="button">Human-Like</button>
+                <button id="segSf" type="button">Stockfish</button>
+                <button id="segGm" type="button">Mirror GM</button>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                  <span>Target Elo (1 – 3500)</span>
+                  <strong id="eloDisplay" class="mono" style="color:var(--accent);">1600</strong>
+                </div>
+                <input id="eloSlider" class="slider" type="range" min="1" max="3500" value="1600" />
+              </div>
+              <div class="presets" id="eloPresets">
+                <button class="chip" type="button" data-elo="400">400</button>
+                <button class="chip" type="button" data-elo="800">800</button>
+                <button class="chip" type="button" data-elo="1200">1200</button>
+                <button class="chip active" type="button" data-elo="1600">1600</button>
+                <button class="chip" type="button" data-elo="2000">2000</button>
+                <button class="chip" type="button" data-elo="2400">2400</button>
+                <button class="chip" type="button" data-elo="2850">2850</button>
+                <button class="chip" type="button" data-elo="3500">3500</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANE: ANALISIS -->
+          <div class="tab-pane active" data-pane="analisis">
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <strong style="font-size:12px;">Akurasi Permainan</strong>
+              <div class="stat-row">
+                <div class="stat-box"><div class="stat-lbl">Akurasi Putih</div><div id="accWhite" class="stat-val mono">-</div></div>
+                <div class="stat-box"><div class="stat-lbl">Akurasi Hitam</div><div id="accBlack" class="stat-val mono">-</div></div>
+              </div>
+              <div id="candList" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;"></div>
+            </div>
+          </div>
+
+          <!-- PANE: LANGKAH -->
+          <div class="tab-pane" data-pane="langkah">
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <strong style="font-size:12px;">Riwayat Langkah</strong>
+              <div class="move-list" id="moveListBox">
+                <div style="text-align:center;color:var(--text-muted);font-size:11px;padding:18px 0;">Belum ada langkah.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PUSTAKA VERSI STOCKFISH -->
+    <section id="sfHubView" class="view">
+      <div class="card lib-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button id="backFromSfBtn" class="btn" type="button">← Kembali ke Papan</button>
+          <div>
+            <h2 style="margin:0;font-size:16px;">Pustaka Versi Stockfish</h2>
+            <p style="margin:0;font-size:11px;color:var(--text-muted);">23 versi dari Stockfish 1.0 (2008) hingga Stockfish 19 (2026)</p>
+          </div>
+        </div>
+        <span id="sfActiveBadge" class="era-pill" style="color:var(--accent);border-color:var(--accent);">Aktif: SF 19</span>
+      </div>
+
+      <div class="card lib-controls">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="sfSearch" class="input-field" style="flex:1;min-width:180px;" placeholder="Cari versi atau tahun (mis. 16.1, NNUE, 2008)..." />
+          <button id="sfSortBtn" class="btn" type="button">↕ Terbaru</button>
+        </div>
+        <div class="presets" id="sfEraBox">
+          <button class="chip active" type="button" data-era="all">Semua (23)</button>
+          <button class="chip" type="button" data-era="klasik">Klasik</button>
+          <button class="chip" type="button" data-era="awal">Awal NNUE</button>
+          <button class="chip" type="button" data-era="modern">Modern NNUE</button>
+        </div>
+      </div>
+
+      <div class="lib-grid" id="sfGrid"></div>
+    </section>
+
+    <!-- VIEW 3: PUSTAKA PLAYER MIRRORING -->
+    <section id="gmHubView" class="view">
+      <div class="card lib-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button id="backFromGmBtn" class="btn" type="button">← Kembali ke Papan</button>
+          <div>
+            <h2 style="margin:0;font-size:16px;">Pustaka Player Mirroring</h2>
+            <p style="margin:0;font-size:11px;color:var(--text-muted);">20 Grandmaster Dunia dengan DNA serangan, posisional &amp; endgame</p>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;cursor:pointer;">
+          <input id="syncGmElo" type="checkbox" checked style="accent-color:var(--accent);width:15px;height:15px;" />
+          Sinkronkan Elo ke Peak GM
+        </label>
+      </div>
+
+      <div class="card lib-controls">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="gmSearch" class="input-field" style="flex:1;min-width:180px;" placeholder="Cari Grandmaster (mis. Hikaru, Magnus, Fischer, Tal)..." />
+          <select id="gmSort" class="input-field" style="width:auto;">
+            <option value="elo">Elo Tertinggi</option>
+            <option value="alpha">A–Z</option>
+            <option value="attack">Paling Agresif</option>
+          </select>
+        </div>
+        <div class="presets" id="gmEraBox">
+          <button class="chip active" type="button" data-era="all">Semua (20)</button>
+          <button class="chip" type="button" data-era="klasik">Klasik</button>
+          <button class="chip" type="button" data-era="modern">Modern</button>
+          <button class="chip" type="button" data-era="era-ini">Super-GM Era Ini</button>
+        </div>
+      </div>
+
+      <div class="lib-grid" id="gmGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- PROMOTION MODAL -->
+  <div id="promoModal" class="modal-bg">
+    <div class="card modal-box" style="text-align:center;">
+      <strong style="font-size:14px;">Promosi Pion</strong>
+      <p style="font-size:11px;color:var(--text-muted);margin:4px 0 0;">Pilih bidak pengganti:</p>
+      <div class="promo-grid" id="promoChoices"></div>
+    </div>
+  </div>
+
+  <!-- FEN / PGN MODAL -->
+  <div id="fenModal" class="modal-bg">
+    <div class="card modal-box" style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:13px;">Impor / Salin FEN &amp; PGN</strong>
+        <button id="closeFenModal" class="btn btn-icon" type="button" style="padding:2px 7px;">✕</button>
+      </div>
+      <label style="font-size:11px;font-weight:700;">FEN</label>
+      <input id="fenInput" class="input-field mono" type="text" />
+      <div style="display:flex;gap:6px;">
+        <button id="copyFenBtn" class="btn" type="button">Salin FEN</button>
+        <button id="loadFenBtn" class="btn btn-accent" type="button">Muat FEN</button>
+      </div>
+      <label style="font-size:11px;font-weight:700;margin-top:4px;">PGN</label>
+      <textarea id="pgnInput" class="input-field mono" rows="3" readonly></textarea>
+      <button id="copyPgnBtn" class="btn" type="button">Salin PGN</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. SAFE STORAGE & TOAST
+      // ============================================================
+      function safeGet(k, def) {
+        try { const v = localStorage.getItem(k); return v !== null ? v : def; } catch { return def; }
+      }
+      function safeSet(k, v) {
+        try { localStorage.setItem(k, v); } catch {}
+      }
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._tm);
+        showToast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      // ============================================================
+      // 2. DATA: STOCKFISH (23) & GRANDMASTER (20)
+      // ============================================================
+      const SF_LIST = [
+        { id: '1.0', name: 'Stockfish 1.0', short: 'SF 1.0', year: 2008, elo: 2950, era: 'klasik', eraLabel: 'Klasik', desc: 'Rilis perdana open-source (fork Glaurung).', depthBoost: -1, noise: 0.72 },
+        { id: '2.0', name: 'Stockfish 2.0', short: 'SF 2.0', year: 2011, elo: 3040, era: 'klasik', eraLabel: 'Klasik', desc: 'Peningkatan evaluasi dan pruning awal.', depthBoost: -1, noise: 0.64 },
+        { id: '3', name: 'Stockfish 3', short: 'SF 3', year: 2013, elo: 3120, era: 'klasik', eraLabel: 'Klasik', desc: 'Awal pengujian terdistribusi Fishtest.', depthBoost: -1, noise: 0.58 },
+        { id: '4', name: 'Stockfish 4', short: 'SF 4', year: 2013, elo: 3205, era: 'klasik', eraLabel: 'Klasik', desc: 'Lompatan besar hasil Fishtest.', depthBoost: 0, noise: 0.52 },
+        { id: '5', name: 'Stockfish 5', short: 'SF 5', year: 2014, elo: 3270, era: 'klasik', eraLabel: 'Klasik', desc: 'Evaluasi posisional & manajemen waktu lebih baik.', depthBoost: 0, noise: 0.46 },
+        { id: '6', name: 'Stockfish 6', short: 'SF 6', year: 2015, elo: 3320, era: 'klasik', eraLabel: 'Klasik', desc: 'Optimasi pencarian & endgame.', depthBoost: 0, noise: 0.42 },
+        { id: '7', name: 'Stockfish 7', short: 'SF 7', year: 2016, elo: 3360, era: 'klasik', eraLabel: 'Klasik', desc: 'Stabilitas taktik multi-thread.', depthBoost: 0, noise: 0.38 },
+        { id: '8', name: 'Stockfish 8', short: 'SF 8', year: 2016, elo: 3400, era: 'klasik', eraLabel: 'Klasik', desc: 'Juara TCEC dengan pencarian tajam.', depthBoost: 0, noise: 0.34 },
+        { id: '9', name: 'Stockfish 9', short: 'SF 9', year: 2018, elo: 3440, era: 'klasik', eraLabel: 'Klasik', desc: 'Akurasi endgame meningkat pesat.', depthBoost: 0, noise: 0.31 },
+        { id: '10', name: 'Stockfish 10', short: 'SF 10', year: 2018, elo: 3475, era: 'klasik', eraLabel: 'Klasik', desc: 'Penyempurnaan besar evaluasi klasik.', depthBoost: 0, noise: 0.28 },
+        { id: '11', name: 'Stockfish 11', short: 'SF 11', year: 2020, elo: 3500, era: 'klasik', eraLabel: 'Klasik', desc: 'Puncak era klasik sebelum NNUE.', depthBoost: 0, noise: 0.25 },
+        { id: '12', name: 'Stockfish 12', short: 'SF 12', year: 2020, elo: 3540, era: 'awal', eraLabel: 'Awal NNUE', desc: 'Integrasi pertama jaringan saraf NNUE.', depthBoost: 0, noise: 0.22 },
+        { id: '13', name: 'Stockfish 13', short: 'SF 13', year: 2021, elo: 3560, era: 'awal', eraLabel: 'Awal NNUE', desc: 'Arsitektur NNUE yang diperbarui.', depthBoost: 0, noise: 0.19 },
+        { id: '14', name: 'Stockfish 14', short: 'SF 14', year: 2021, elo: 3580, era: 'awal', eraLabel: 'Awal NNUE', desc: 'Konsistensi evaluasi posisi lebih tinggi.', depthBoost: 0, noise: 0.16 },
+        { id: '14.1', name: 'Stockfish 14.1', short: 'SF 14.1', year: 2021, elo: 3590, era: 'awal', eraLabel: 'Awal NNUE', desc: 'Performa CPU & akurasi lebih rapi.', depthBoost: 0, noise: 0.14 },
+        { id: '15', name: 'Stockfish 15', short: 'SF 15', year: 2022, elo: 3610, era: 'awal', eraLabel: 'Awal NNUE', desc: 'Peningkatan tajam taktik & strategi.', depthBoost: 0, noise: 0.12 },
+        { id: '15.1', name: 'Stockfish 15.1', short: 'SF 15.1', year: 2022, elo: 3625, era: 'awal', eraLabel: 'Awal NNUE', desc: 'Memperkenalkan jaringan NNUE v5.', depthBoost: 0, noise: 0.10 },
+        { id: '16', name: 'Stockfish 16', short: 'SF 16', year: 2023, elo: 3640, era: 'modern', eraLabel: 'Modern NNUE', desc: 'Evaluasi jauh lebih dalam & akurat.', depthBoost: 0, noise: 0.08 },
+        { id: '16.1', name: 'Stockfish 16.1', short: 'SF 16.1', year: 2024, elo: 3655, era: 'modern', eraLabel: 'Modern NNUE', desc: 'Dual neural net (big & small net).', depthBoost: 0, noise: 0.06 },
+        { id: '17', name: 'Stockfish 17', short: 'SF 17', year: 2024, elo: 3670, era: 'modern', eraLabel: 'Modern NNUE', desc: 'Akurasi garis utama (PV) sangat tajam.', depthBoost: 1, noise: 0.04 },
+        { id: '17.1', name: 'Stockfish 17.1', short: 'SF 17.1', year: 2025, elo: 3680, era: 'modern', eraLabel: 'Modern NNUE', desc: 'Optimasi pruning & stabilitas.', depthBoost: 1, noise: 0.02 },
+        { id: '18', name: 'Stockfish 18', short: 'SF 18', year: 2026, elo: 3695, era: 'modern', eraLabel: 'Modern NNUE', desc: 'Arsitektur NNUE generasi lanjut.', depthBoost: 1, noise: 0.01 },
+        { id: '19', name: 'Stockfish 19', short: 'SF 19', year: 2026, elo: 3710, era: 'modern', eraLabel: 'Modern NNUE', desc: 'Puncak performa terbaru dengan SFNNv16.', depthBoost: 1, noise: 0.0 }
+      ];
+
+      const GM_LIST = [
+        { id: 'carlsen', name: 'Magnus Carlsen', short: 'Magnus', tag: 'Endgame Grinder', elo: 2882, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 78, pos: 99, tac: 94, end: 100, risk: 12, desc: 'Juara dunia modern dengan akurasi luar biasa dan teknik endgame sempurna.' },
+        { id: 'nakamura', name: 'Hikaru Nakamura', short: 'Hikaru', tag: 'Dynamic Blitz Tactician', elo: 2816, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 88, pos: 88, tac: 98, end: 90, risk: 38, desc: 'Ahli komplikasi praktis, kalkulasi kilat, dan sangat berbahaya di posisi dinamis.' },
+        { id: 'fischer', name: 'Bobby Fischer', short: 'Fischer', tag: 'Concrete Precision', elo: 2785, era: 'klasik', eraLabel: 'Klasik', attack: 90, pos: 96, tac: 95, end: 95, risk: 18, desc: 'Permainan super jernih, menghargai bidak aktif dan kontrol pusat mutlak.' },
+        { id: 'kasparov', name: 'Garry Kasparov', short: 'Kasparov', tag: 'Dynamic Initiative', elo: 2851, era: 'modern', eraLabel: 'Modern', attack: 97, pos: 94, tac: 98, end: 90, risk: 35, desc: 'Raja inisiatif, energi serangan raja, dan dinamika pembukaan.' },
+        { id: 'tal', name: 'Mikhail Tal', short: 'Tal', tag: 'Sacrificial Magician', elo: 2705, era: 'klasik', eraLabel: 'Klasik', attack: 100, pos: 72, tac: 99, end: 75, risk: 78, desc: 'Penyihir Riga yang gemar pengorbanan taktis & serangan raja brutal.' },
+        { id: 'karpov', name: 'Anatoly Karpov', short: 'Karpov', tag: 'Prophylactic Boa', elo: 2780, era: 'modern', eraLabel: 'Modern', attack: 72, pos: 99, tac: 86, end: 96, risk: 8, desc: 'Ahli profilaksis yang melumpuhkan rencana lawan sedikit demi sedikit.' },
+        { id: 'capablanca', name: 'José Raúl Capablanca', short: 'Capa', tag: 'Crystal Simplicity', elo: 2725, era: 'klasik', eraLabel: 'Klasik', attack: 70, pos: 98, tac: 84, end: 99, risk: 6, desc: 'Sederhana namun mematikan, sangat rapi dalam struktur pion & endgame.' },
+        { id: 'anand', name: 'Viswanathan Anand', short: 'Anand', tag: 'Rapid Tactical Speed', elo: 2817, era: 'modern', eraLabel: 'Modern', attack: 90, pos: 92, tac: 97, end: 90, risk: 26, desc: 'Legenda India dengan intuisi taktis cepat dan persiapan tajam.' },
+        { id: 'caruana', name: 'Fabiano Caruana', short: 'Fabi', tag: 'Deep Calculation', elo: 2844, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 85, pos: 95, tac: 97, end: 93, risk: 15, desc: 'Kalkulator presisi tinggi dengan teori pembukaan mendalam.' },
+        { id: 'ding', name: 'Ding Liren', short: 'Ding', tag: 'Solid Counterpuncher', elo: 2816, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 76, pos: 95, tac: 90, end: 94, risk: 14, desc: 'Pertahanan baja yang tenang dengan serangan balik sangat akurat.' },
+        { id: 'gukesh', name: 'Gukesh Dommaraju', short: 'Gukesh', tag: 'Fearless Calculator', elo: 2794, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 92, pos: 89, tac: 96, end: 90, risk: 32, desc: 'Grandmaster muda tanpa takut dengan kalkulasi tajam di posisi rumit.' },
+        { id: 'polgar', name: 'Judit Polgár', short: 'Judit', tag: 'Kingside Attacker', elo: 2735, era: 'modern', eraLabel: 'Modern', attack: 96, pos: 82, tac: 95, end: 82, risk: 52, desc: 'Pecatur wanita terkuat sepanjang masa dengan serangan tanpa kompromi.' },
+        { id: 'kramnik', name: 'Vladimir Kramnik', short: 'Kramnik', tag: 'Classical Strategist', elo: 2817, era: 'modern', eraLabel: 'Modern', attack: 74, pos: 97, tac: 88, end: 96, risk: 10, desc: 'Ahli strategi klasik dan pertahanan solid kelas dunia.' },
+        { id: 'alekhine', name: 'Alexander Alekhine', short: 'Alekhine', tag: 'Combinational Attack', elo: 2735, era: 'klasik', eraLabel: 'Klasik', attack: 95, pos: 85, tac: 96, end: 84, risk: 48, desc: 'Maestro kombinasi rumit dan penguasa inisiatif.' },
+        { id: 'morphy', name: 'Paul Morphy', short: 'Morphy', tag: 'Rapid Development', elo: 2690, era: 'klasik', eraLabel: 'Klasik', attack: 96, pos: 84, tac: 93, end: 80, risk: 45, desc: 'Pelopor pengembangan cepat demi membuka jalur serangan ke raja.' },
+        { id: 'nepo', name: 'Ian Nepomniachtchi', short: 'Nepo', tag: 'Instinctive Aggressor', elo: 2795, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 93, pos: 86, tac: 94, end: 86, risk: 42, desc: 'Bermain cepat dengan intuisi tajam saat memegang inisiatif.' },
+        { id: 'firouzja', name: 'Alireza Firouzja', short: 'Alireza', tag: 'Double-Edged Flair', elo: 2804, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 91, pos: 86, tac: 95, end: 88, risk: 44, desc: 'Talenta kreatif yang suka posisi tajam dua mata penuh peluang taktis.' },
+        { id: 'abdusattorov', name: 'Nodirbek Abdusattorov', short: 'Nodirbek', tag: 'Endgame Fighter', elo: 2783, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 84, pos: 92, tac: 92, end: 95, risk: 22, desc: 'Pejuang tangguh di segala fase permainan dan ulet di endgame.' },
+        { id: 'aronian', name: 'Levon Aronian', short: 'Levon', tag: 'Creative Genius', elo: 2830, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 89, pos: 93, tac: 94, end: 91, risk: 36, desc: 'Pemain penuh imajinasi dengan manuver harmonis antar bidak.' },
+        { id: 'so', name: 'Wesley So', short: 'Wesley', tag: 'Ultra-Solid Technician', elo: 2822, era: 'era-ini', eraLabel: 'Super-GM Era Ini', attack: 72, pos: 96, tac: 88, end: 95, risk: 8, desc: 'Teknisi ultra-solid yang sangat jarang membuat kesalahan.' }
+      ];
+
+      // ============================================================
+      // 3. INLINE SVG CHESS PIECES
+      // ============================================================
+      const SVGS = {
+        wK: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#fff" stroke="#18181f" stroke-width="1.6" stroke-linejoin="round"><path d="M22.5 11.6V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none"/></g></svg>',
+        wQ: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#fff" stroke="#18181f" stroke-width="1.6" stroke-linejoin="round"><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4z"/><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/></g></svg>',
+        wR: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#fff" stroke="#18181f" stroke-width="1.6" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5l-3 3v12.5l1.5 2.5h-20l1.5-2.5V17l-3-3z"/><path d="M11 14h23M14 17h17M14 29.5h17" fill="none"/></g></svg>',
+        wB: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#fff" stroke="#18181f" stroke-width="1.6" stroke-linejoin="round"><path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/><path d="M22.5 14v5M20 16.5h5" fill="none"/></g></svg>',
+        wN: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#fff" stroke="#18181f" stroke-width="1.6" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.4 2.9-5.5 7.4-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3"/><circle cx="15" cy="14.5" r="0.9" fill="#18181f"/></g></svg>',
+        wP: '<svg class="piece-svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.2 0-4 1.8-4 4 0 .9.3 1.7.8 2.4-2 1.1-3.3 3.2-3.3 5.6 0 2 .9 3.8 2.4 5-3 1.1-7.4 5.6-7.4 13.5h23c0-7.9-4.4-12.4-7.4-13.5 1.5-1.2 2.4-3 2.4-5 0-2.4-1.3-4.5-3.3-5.6.5-.7.8-1.5.8-2.4 0-2.2-1.8-4-4-4z" fill="#fff" stroke="#18181f" stroke-width="1.6"/></svg>',
+        bK: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#1c1c24" stroke="#e4e4ec" stroke-width="1.2" stroke-linejoin="round"><path d="M22.5 11.6V6M20 8h5" fill="none" stroke-width="1.8"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none"/></g></svg>',
+        bQ: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#1c1c24" stroke="#e4e4ec" stroke-width="1.2" stroke-linejoin="round"><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4z"/><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/></g></svg>',
+        bR: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#1c1c24" stroke="#e4e4ec" stroke-width="1.2" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5l-3 3v12.5l1.5 2.5h-20l1.5-2.5V17l-3-3z"/><path d="M11 14h23M14 17h17M14 29.5h17" fill="none"/></g></svg>',
+        bB: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#1c1c24" stroke="#e4e4ec" stroke-width="1.2" stroke-linejoin="round"><path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/><path d="M22.5 14v5M20 16.5h5" fill="none"/></g></svg>',
+        bN: '<svg class="piece-svg" viewBox="0 0 45 45"><g fill="#1c1c24" stroke="#e4e4ec" stroke-width="1.2" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.4 2.9-5.5 7.4-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3"/><circle cx="15" cy="14.5" r="0.9" fill="#e4e4ec"/></g></svg>',
+        bP: '<svg class="piece-svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.2 0-4 1.8-4 4 0 .9.3 1.7.8 2.4-2 1.1-3.3 3.2-3.3 5.6 0 2 .9 3.8 2.4 5-3 1.1-7.4 5.6-7.4 13.5h23c0-7.9-4.4-12.4-7.4-13.5 1.5-1.2 2.4-3 2.4-5 0-2.4-1.3-4.5-3.3-5.6.5-.7.8-1.5.8-2.4 0-2.2-1.8-4-4-4z" fill="#1c1c24" stroke="#e4e4ec" stroke-width="1.2"/></svg>'
+      };
+
+      // ============================================================
+      // 4. WEB AUDIO API SOUNDS
+      // ============================================================
+      const AudioFX = {
+        ctx: null,
+        on: true,
+        ensure() {
+          if (!this.on) return null;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              this.ctx = new AC();
+            }
+            if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return this.ctx;
+          } catch { return null; }
+        },
+        tap(freq, dur, vol, delay) {
+          const ctx = this.ensure(); if (!ctx) return;
+          const t = ctx.currentTime + (delay || 0);
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, t);
+          o.frequency.exponentialRampToValueAtTime(freq * 0.42, t + dur);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + dur + 0.01);
+        },
+        move() { this.tap(295, 0.055, 0.2, 0); },
+        capture() { this.tap(210, 0.08, 0.26, 0); this.tap(420, 0.04, 0.12, 0.02); },
+        castle() { this.tap(275, 0.05, 0.18, 0); this.tap(340, 0.055, 0.2, 0.08); },
+        check() { this.tap(660, 0.13, 0.14, 0); },
+        promote() { this.tap(523, 0.09, 0.16, 0); this.tap(659, 0.09, 0.16, 0.05); this.tap(784, 0.14, 0.18, 0.1); },
+        over() { this.tap(523, 0.18, 0.14, 0); this.tap(659, 0.18, 0.14, 0.09); this.tap(784, 0.26, 0.16, 0.18); }
+      };
+
+      // ============================================================
+      // 5. SELF-CONTAINED CHESS RULES ENGINE (ZERO DEPENDENCIES)
+      // ============================================================
+      const FILES = 'abcdefgh';
+      const PVAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+      const PST = {
+        p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+        n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+        b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+        r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+        q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+        k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20]
+      };
+
+      const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+      function rcToSq(r, c) { return FILES[c] + (8 - r); }
+      function sqToRc(sq) { return [8 - parseInt(sq[1], 10), FILES.indexOf(sq[0])]; }
+      function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+      function cloneState(st) {
+        return {
+          board: st.board.map(row => row.slice()),
+          turn: st.turn,
+          castling: { K: st.castling.K, Q: st.castling.Q, k: st.castling.k, q: st.castling.q },
+          ep: st.ep,
+          halfmove: st.halfmove,
+          fullmove: st.fullmove
+        };
+      }
+
+      function parseFEN(fen) {
+        const parts = fen.trim().split(/\s+/);
+        if (parts.length < 4) return null;
+        const rows = parts[0].split('/');
+        if (rows.length !== 8) return null;
+        const board = [];
+        for (let r = 0; r < 8; r++) {
+          const row = [];
+          for (let i = 0; i < rows[r].length; i++) {
+            const ch = rows[r][i];
+            if (ch >= '1' && ch <= '8') {
+              for (let k = 0; k < parseInt(ch, 10); k++) row.push(null);
+            } else if ('pnbrqkPNBRQK'.includes(ch)) {
+              row.push((ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase());
+            } else return null;
+          }
+          if (row.length !== 8) return null;
+          board.push(row);
+        }
+        const turn = parts[1] === 'b' ? 'b' : 'w';
+        const cStr = parts[2] || '-';
+        const castling = { K: cStr.includes('K'), Q: cStr.includes('Q'), k: cStr.includes('k'), q: cStr.includes('q') };
+        const ep = (parts[3] && parts[3] !== '-') ? parts[3] : null;
+        const halfmove = parseInt(parts[4] || '0', 10) || 0;
+        const fullmove = parseInt(parts[5] || '1', 10) || 1;
+        return { board, turn, castling, ep, halfmove, fullmove };
+      }
+
+      function toFEN(st) {
+        const rows = [];
+        for (let r = 0; r < 8; r++) {
+          let s = '', empty = 0;
+          for (let c = 0; c < 8; c++) {
+            const p = st.board[r][c];
+            if (!p) empty++;
+            else {
+              if (empty) { s += empty; empty = 0; }
+              s += p[0] === 'w' ? p[1].toUpperCase() : p[1];
+            }
+          }
+          if (empty) s += empty;
+          rows.push(s);
+        }
+        let cStr = '';
+        if (st.castling.K) cStr += 'K';
+        if (st.castling.Q) cStr += 'Q';
+        if (st.castling.k) cStr += 'k';
+        if (st.castling.q) cStr += 'q';
+        if (!cStr) cStr = '-';
+        return `${rows.join('/')} ${st.turn} ${cStr} ${st.ep || '-'} ${st.halfmove} ${st.fullmove}`;
+      }
+
+      function findKing(board, color) {
+        const target = color + 'k';
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] === target) return [r, c];
+          }
+        }
+        return null;
+      }
+
+      function isAttacked(board, tr, tc, byColor) {
+        // Pawns
+        const pr = byColor === 'w' ? tr + 1 : tr - 1;
+        if (inBounds(pr, tc - 1) && board[pr][tc - 1] === byColor + 'p') return true;
+        if (inBounds(pr, tc + 1) && board[pr][tc + 1] === byColor + 'p') return true;
+        // Knights
+        const kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (let i = 0; i < kn.length; i++) {
+          const r = tr + kn[i][0], c = tc + kn[i][1];
+          if (inBounds(r, c) && board[r][c] === byColor + 'n') return true;
+        }
+        // King
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const r = tr + dr, c = tc + dc;
+            if (inBounds(r, c) && board[r][c] === byColor + 'k') return true;
+          }
+        }
+        // Bishops / Queens
+        const bd = [[-1,-1],[-1,1],[1,-1],[1,1]];
+        for (let i = 0; i < 4; i++) {
+          let r = tr + bd[i][0], c = tc + bd[i][1];
+          while (inBounds(r, c)) {
+            const p = board[r][c];
+            if (p) { if (p === byColor + 'b' || p === byColor + 'q') return true; break; }
+            r += bd[i][0]; c += bd[i][1];
+          }
+        }
+        // Rooks / Queens
+        const rd = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (let i = 0; i < 4; i++) {
+          let r = tr + rd[i][0], c = tc + rd[i][1];
+          while (inBounds(r, c)) {
+            const p = board[r][c];
+            if (p) { if (p === byColor + 'r' || p === byColor + 'q') return true; break; }
+            r += rd[i][0]; c += rd[i][1];
+          }
+        }
+        return false;
+      }
+
+      function inCheck(st, color) {
+        const k = findKing(st.board, color);
+        if (!k) return false;
+        return isAttacked(st.board, k[0], k[1], color === 'w' ? 'b' : 'w');
+      }
+
+      function applyMoveRaw(st, mv) {
+        const n = cloneState(st);
+        const [fr, fc] = sqToRc(mv.from);
+        const [tr, tc] = sqToRc(mv.to);
+        const p = n.board[fr][fc];
+        const color = p[0];
+        const type = p[1];
+        const captured = n.board[tr][tc];
+
+        n.board[fr][fc] = null;
+        if (mv.ep) {
+          n.board[fr][tc] = null;
+        }
+        n.board[tr][tc] = mv.promo ? (color + mv.promo) : p;
+
+        if (mv.castle === 'K') { n.board[7][7] = null; n.board[7][5] = 'wr'; }
+        else if (mv.castle === 'Q') { n.board[7][0] = null; n.board[7][3] = 'wr'; }
+        else if (mv.castle === 'k') { n.board[0][7] = null; n.board[0][5] = 'br'; }
+        else if (mv.castle === 'q') { n.board[0][0] = null; n.board[0][3] = 'br'; }
+
+        // Update castling rights
+        if (p === 'wk') { n.castling.K = false; n.castling.Q = false; }
+        if (p === 'bk') { n.castling.k = false; n.castling.q = false; }
+        if (mv.from === 'h1' || mv.to === 'h1') n.castling.K = false;
+        if (mv.from === 'a1' || mv.to === 'a1') n.castling.Q = false;
+        if (mv.from === 'h8' || mv.to === 'h8') n.castling.k = false;
+        if (mv.from === 'a8' || mv.to === 'a8') n.castling.q = false;
+
+        // En passant square
+        if (type === 'p' && Math.abs(tr - fr) === 2) {
+          n.ep = rcToSq((fr + tr) / 2, fc);
+        } else n.ep = null;
+
+        n.halfmove = (type === 'p' || captured || mv.ep) ? 0 : (n.halfmove + 1);
+        if (n.turn === 'b') n.fullmove++;
+        n.turn = color === 'w' ? 'b' : 'w';
+        return n;
+      }
+
+      function generateLegalMoves(st) {
+        const color = st.turn;
+        const opp = color === 'w' ? 'b' : 'w';
+        const pseudo = [];
+        const b = st.board;
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = b[r][c];
+            if (!p || p[0] !== color) continue;
+            const t = p[1];
+            const from = rcToSq(r, c);
+
+            if (t === 'p') {
+              const dir = color === 'w' ? -1 : 1;
+              const startRow = color === 'w' ? 6 : 1;
+              const promoRow = color === 'w' ? 0 : 7;
+              const r1 = r + dir;
+              if (inBounds(r1, c) && !b[r1][c]) {
+                if (r1 === promoRow) {
+                  ['q','r','b','n'].forEach(pr => pseudo.push({ from, to: rcToSq(r1, c), piece: 'p', color, promo: pr }));
+                } else {
+                  pseudo.push({ from, to: rcToSq(r1, c), piece: 'p', color });
+                  if (r === startRow && !b[r + 2 * dir][c]) {
+                    pseudo.push({ from, to: rcToSq(r + 2 * dir, c), piece: 'p', color });
+                  }
+                }
+              }
+              [-1, 1].forEach(dc => {
+                const cc = c + dc;
+                if (!inBounds(r1, cc)) return;
+                const tgt = b[r1][cc];
+                const toSq = rcToSq(r1, cc);
+                if (tgt && tgt[0] === opp) {
+                  if (r1 === promoRow) {
+                    ['q','r','b','n'].forEach(pr => pseudo.push({ from, to: toSq, piece: 'p', color, cap: tgt[1], promo: pr }));
+                  } else {
+                    pseudo.push({ from, to: toSq, piece: 'p', color, cap: tgt[1] });
+                  }
+                } else if (st.ep && toSq === st.ep) {
+                  pseudo.push({ from, to: toSq, piece: 'p', color, cap: 'p', ep: true });
+                }
+              });
+            } else if (t === 'n') {
+              [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => {
+                const rr = r + dr, cc = c + dc;
+                if (!inBounds(rr, cc)) return;
+                const tgt = b[rr][cc];
+                if (!tgt || tgt[0] === opp) pseudo.push({ from, to: rcToSq(rr, cc), piece: 'n', color, cap: tgt ? tgt[1] : null });
+              });
+            } else if (t === 'b' || t === 'r' || t === 'q') {
+              const dirs = [];
+              if (t === 'b' || t === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+              if (t === 'r' || t === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+              dirs.forEach(([dr, dc]) => {
+                let rr = r + dr, cc = c + dc;
+                while (inBounds(rr, cc)) {
+                  const tgt = b[rr][cc];
+                  if (!tgt) pseudo.push({ from, to: rcToSq(rr, cc), piece: t, color });
+                  else {
+                    if (tgt[0] === opp) pseudo.push({ from, to: rcToSq(rr, cc), piece: t, color, cap: tgt[1] });
+                    break;
+                  }
+                  rr += dr; cc += dc;
+                }
+              });
+            } else if (t === 'k') {
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (!dr && !dc) continue;
+                  const rr = r + dr, cc = c + dc;
+                  if (!inBounds(rr, cc)) continue;
+                  const tgt = b[rr][cc];
+                  if (!tgt || tgt[0] === opp) pseudo.push({ from, to: rcToSq(rr, cc), piece: 'k', color, cap: tgt ? tgt[1] : null });
+                }
+              }
+              if (color === 'w' && r === 7 && c === 4 && !inCheck(st, 'w')) {
+                if (st.castling.K && !b[7][5] && !b[7][6] && !isAttacked(b, 7, 5, 'b') && !isAttacked(b, 7, 6, 'b')) {
+                  pseudo.push({ from: 'e1', to: 'g1', piece: 'k', color: 'w', castle: 'K' });
+                }
+                if (st.castling.Q && !b[7][3] && !b[7][2] && !b[7][1] && !isAttacked(b, 7, 3, 'b') && !isAttacked(b, 7, 2, 'b')) {
+                  pseudo.push({ from: 'e1', to: 'c1', piece: 'k', color: 'w', castle: 'Q' });
+                }
+              }
+              if (color === 'b' && r === 0 && c === 4 && !inCheck(st, 'b')) {
+                if (st.castling.k && !b[0][5] && !b[0][6] && !isAttacked(b, 0, 5, 'w') && !isAttacked(b, 0, 6, 'w')) {
+                  pseudo.push({ from: 'e8', to: 'g8', piece: 'k', color: 'b', castle: 'k' });
+                }
+                if (st.castling.q && !b[0][3] && !b[0][2] && !b[0][1] && !isAttacked(b, 0, 3, 'w') && !isAttacked(b, 0, 2, 'w')) {
+                  pseudo.push({ from: 'e8', to: 'c8', piece: 'k', color: 'b', castle: 'q' });
+                }
+              }
+            }
+          }
+        }
+
+        const legal = [];
+        for (let i = 0; i < pseudo.length; i++) {
+          const mv = pseudo[i];
+          const next = applyMoveRaw(st, mv);
+          if (!inCheck(next, color)) legal.push(mv);
+        }
+        return legal;
+      }
+
+      function buildSAN(st, mv, nextState) {
+        if (mv.castle === 'K' || mv.castle === 'k') {
+          return 'O-O' + (inCheck(nextState, nextState.turn) ? (generateLegalMoves(nextState).length === 0 ? '#' : '+') : '');
+        }
+        if (mv.castle === 'Q' || mv.castle === 'q') {
+          return 'O-O-O' + (inCheck(nextState, nextState.turn) ? (generateLegalMoves(nextState).length === 0 ? '#' : '+') : '');
+        }
+        let s = '';
+        if (mv.piece !== 'p') s += mv.piece.toUpperCase();
+        else if (mv.cap) s += mv.from[0];
+        if (mv.cap) s += 'x';
+        s += mv.to;
+        if (mv.promo) s += '=' + mv.promo.toUpperCase();
+        if (inCheck(nextState, nextState.turn)) {
+          s += generateLegalMoves(nextState).length === 0 ? '#' : '+';
+        }
+        return s;
+      }
+
+      function evaluate(st) {
+        let score = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = st.board[r][c];
+            if (!p) continue;
+            const color = p[0], t = p[1];
+            const idx = color === 'w' ? (r * 8 + c) : ((7 - r) * 8 + c);
+            const val = PVAL[t] + (PST[t] ? PST[t][idx] : 0);
+            score += color === 'w' ? val : -val;
+          }
+        }
+        return score;
+      }
+
+      function hashStr(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return (h >>> 0) / 4294967295;
+      }
+
+      function searchTopMoves(st, opts) {
+        const moves = generateLegalMoves(st);
+        const isW = st.turn === 'w';
+        if (!moves.length) {
+          const chk = inCheck(st, st.turn);
+          return { candidates: [], evalScore: chk ? (isW ? -99999 : 99999) : 0 };
+        }
+        const elo = opts.elo || 1600;
+        const mode = opts.mode || 'human';
+        const sf = opts.sf || SF_LIST[SF_LIST.length - 1];
+        const gm = opts.gm || GM_LIST[0];
+        const fen = toFEN(st);
+        const center = { d4: 1, d5: 1, e4: 1, e5: 1, c4: 1, c5: 1 };
+
+        let noise = 50;
+        if (mode === 'human') {
+          if (elo <= 600) noise = 240;
+          else if (elo <= 1100) noise = 125;
+          else if (elo <= 1600) noise = 55;
+          else if (elo <= 2200) noise = 20;
+          else if (elo <= 2800) noise = 6;
+          else noise = 0;
+        } else if (mode === 'stockfish') {
+          noise = Math.max(0, (sf.noise || 0) * 140);
+        } else if (mode === 'mirror') {
+          noise = Math.max(0, (gm.risk || 20) * 0.48);
+        }
+
+        const useDepth2 = (mode === 'stockfish' && elo >= 1400) || (mode === 'mirror' && elo >= 1800) || elo >= 2200;
+
+        function miniMax(node, d, alpha, beta, maxing) {
+          const leg = generateLegalMoves(node);
+          if (!leg.length) {
+            return inCheck(node, node.turn) ? (maxing ? -99990 : 99990) : 0;
+          }
+          if (d <= 0) return evaluate(node);
+          leg.sort((a, b) => (b.cap ? 10 : 0) - (a.cap ? 10 : 0));
+          const limit = Math.min(leg.length, d >= 2 ? 12 : 18);
+          if (maxing) {
+            let best = -Infinity;
+            for (let i = 0; i < limit; i++) {
+              const ev = miniMax(applyMoveRaw(node, leg[i]), d - 1, alpha, beta, false);
+              if (ev > best) best = ev;
+              if (ev > alpha) alpha = ev;
+              if (beta <= alpha) break;
+            }
+            return best;
+          } else {
+            let best = Infinity;
+            for (let i = 0; i < limit; i++) {
+              const ev = miniMax(applyMoveRaw(node, leg[i]), d - 1, alpha, beta, true);
+              if (ev < best) best = ev;
+              if (ev < beta) beta = ev;
+              if (beta <= alpha) break;
+            }
+            return best;
+          }
+        }
+
+        const scored = moves.map(mv => {
+          const ns = applyMoveRaw(st, mv);
+          let raw = miniMax(ns, useDepth2 ? 1 : 0, -Infinity, Infinity, !isW);
+          if (mode === 'mirror' && gm) {
+            let bias = 0;
+            if (mv.cap) bias += (gm.attack - 50) * 0.45;
+            if (center[mv.to]) bias += (gm.pos - 40) * 0.24;
+            if (mv.castle) bias += (gm.end - 40) * 0.26;
+            if (mv.piece === 'n' || mv.piece === 'q') bias += (gm.tac - 50) * 0.14;
+            raw += (isW ? 1 : -1) * bias;
+          }
+          const salt = mode === 'stockfish' ? sf.id : (mode === 'mirror' ? gm.id : 'h');
+          const jitter = (hashStr(fen + '|' + mv.from + mv.to + '|' + Math.round(elo / 50) + '|' + salt) * 2 - 1) * noise;
+          return { move: mv, san: buildSAN(st, mv, ns), score: Math.round(raw), rankScore: raw + jitter };
+        });
+
+        scored.sort((a, b) => isW ? b.rankScore - a.rankScore : a.rankScore - b.rankScore);
+        return { candidates: scored.slice(0, 3), evalScore: evaluate(st) };
+      }
+
+      // ============================================================
+      // 6. APP STATE
+      // ============================================================
+      let state = parseFEN(START_FEN);
+      let undoStack = [];
+      let historyList = [];
+      let selectedSq = null;
+      let legalForSel = [];
+      let lastMove = null;
+      let flipped = false;
+      let showArrows = true;
+      let botAuto = false;
+      let dualArrows = [];
+      let lastBadge = null;
+      let lastBestEval = 0;
+
+      let engineMode = 'human'; // 'human' | 'stockfish' | 'mirror'
+      let targetElo = 1600;
+      let activeSfId = safeGet('chess_sf_id', '19');
+      let activeGmId = safeGet('chess_gm_id', 'nakamura');
+      if (!SF_LIST.some(v => v.id === activeSfId)) activeSfId = '19';
+      if (!GM_LIST.some(g => g.id === activeGmId)) activeGmId = 'nakamura';
+
+      let sfEra = 'all', sfSortNew = true, sfQuery = '';
+      let gmEra = 'all', gmSort = 'elo', gmQuery = '';
+      let pendingPromo = null;
+      let searchSeq = 0;
+      let searchTimer = null;
+
+      const CLASS_META = {
+        brilliant:  { label: 'Brilian',       sym: '!!', color: '#0891b2', wt: 100 },
+        book:       { label: 'Buku',          sym: '📖', color: '#b45309', wt: 100 },
+        best:       { label: 'Terbaik',       sym: '!',  color: '#16a34a', wt: 100 },
+        good:       { label: 'Bagus',         sym: '✓',  color: '#65a30d', wt: 88 },
+        decent:     { label: 'Lumayan',       sym: '~',  color: '#64748b', wt: 75 },
+        inaccuracy: { label: 'Kurang Akurat', sym: '?!', color: '#ca8a04', wt: 55 },
+        mistake:    { label: 'Kesalahan',     sym: '?',  color: '#ea580c', wt: 30 },
+        blunder:    { label: 'Blunder',       sym: '??', color: '#dc2626', wt: 5 }
+      };
+
+      const OPENINGS = {
+        'e4': 'Pembukaan Pion Raja', 'e4 e5': 'Permainan Terbuka', 'e4 c5': 'Pertahanan Sisilia',
+        'e4 e6': 'Pertahanan Prancis', 'e4 c6': 'Caro-Kann', 'd4': 'Pembukaan Pion Menteri',
+        'd4 d5': 'Permainan Tertutup', 'd4 Nf6': 'Pertahanan India', 'c4': 'Pembukaan Inggris'
+      };
+
+      function getSf() { return SF_LIST.find(v => v.id === activeSfId) || SF_LIST[SF_LIST.length - 1]; }
+      function getGm() { return GM_LIST.find(g => g.id === activeGmId) || GM_LIST[0]; }
+      function fmtEval(cp) {
+        if (Math.abs(cp) >= 90000) return cp > 0 ? '+M' : '-M';
+        return (cp > 0 ? '+' : '') + (cp / 100).toFixed(2);
+      }
+      function sqPos(sq) {
+        const [r, c] = sqToRc(sq);
+        return { row: flipped ? 7 - r : r, col: flipped ? 7 - c : c };
+      }
+
+      // ============================================================
+      // 7. THEME ENGINE (MATERIAL YOU)
+      // ============================================================
+      function hexToRgba(hex, a) {
+        const h = hex.replace('#', '');
+        const n = parseInt(h, 16);
+        return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+      }
+      function applyAccent(hex) {
+        if (!/^#[0-9a-fA-F]{6}$/.test(hex)) hex = '#ff4d8d';
+        const r = document.documentElement.style;
+        r.setProperty('--accent', hex);
+        r.setProperty('--accent-soft', hexToRgba(hex, 0.16));
+        r.setProperty('--accent-glow', hexToRgba(hex, 0.42));
+        const n = parseInt(hex.slice(1), 16);
+        const lum = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
+        r.setProperty('--accent-text', lum > 165 ? '#0f172a' : '#ffffff');
+        document.querySelectorAll('.swatch').forEach(sw => sw.classList.toggle('active', sw.dataset.color.toLowerCase() === hex.toLowerCase()));
+        const ci = document.getElementById('customColorInput');
+        if (ci) ci.value = hex;
+        safeSet('chess_accent', hex);
+      }
+      function applyThemeMode(mode) {
+        const m = mode === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', m);
+        const dBtn = document.getElementById('modeDarkBtn');
+        const lBtn = document.getElementById('modeLightBtn');
+        if (dBtn && lBtn) {
+          dBtn.classList.toggle('btn-accent', m === 'dark');
+          lBtn.classList.toggle('btn-accent', m === 'light');
+        }
+        safeSet('chess_theme_mode', m);
+      }
+
+      // ============================================================
+      // 8. RENDER BOARD, PIECES, ARROWS & UI
+      // ============================================================
+      const boardGrid = document.getElementById('boardGrid');
+      const piecesLayer = document.getElementById('piecesLayer');
+      const arrowSvg = document.getElementById('arrowSvg');
+      const badgeLayer = document.getElementById('badgeLayer');
+      const boardWrap = document.getElementById('boardWrap');
+
+      function renderSquares() {
+        boardGrid.innerHTML = '';
+        const chk = inCheck(state, state.turn) ? findKing(state.board, state.turn) : null;
+        const chkSq = chk ? rcToSq(chk[0], chk[1]) : null;
+        for (let dr = 0; dr < 8; dr++) {
+          for (let dc = 0; dc < 8; dc++) {
+            const r = flipped ? 7 - dr : dr;
+            const c = flipped ? 7 - dc : dc;
+            const sq = rcToSq(r, c);
+            const el = document.createElement('div');
+            el.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+            if (lastMove && (sq === lastMove.from || sq === lastMove.to)) el.classList.add('last');
+            if (selectedSq === sq) el.classList.add('sel');
+            if (chkSq === sq) el.classList.add('chk');
+            if (dc === 0) {
+              const lb = document.createElement('span');
+              lb.className = 'coord coord-r';
+              lb.textContent = 8 - r;
+              el.appendChild(lb);
+            }
+            if (dr === 7) {
+              const lb = document.createElement('span');
+              lb.className = 'coord coord-f';
+              lb.textContent = FILES[c];
+              el.appendChild(lb);
+            }
+            if (legalForSel.some(m => m.to === sq)) {
+              const ind = document.createElement('div');
+              ind.className = state.board[r][c] ? 'ring' : 'dot';
+              el.appendChild(ind);
+            }
+            boardGrid.appendChild(el);
+          }
+        }
+      }
+
+      function syncPieces() {
+        piecesLayer.innerHTML = '';
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = state.board[r][c];
+            if (!p) continue;
+            const sq = rcToSq(r, c);
+            const pos = sqPos(sq);
+            const node = document.createElement('div');
+            node.className = 'piece-node';
+            node.dataset.sq = sq;
+            node.style.transform = `translate3d(${pos.col * 100}%, ${pos.row * 100}%, 0)`;
+            node.innerHTML = SVGS[p[0] + p[1].toUpperCase()];
+            piecesLayer.appendChild(node);
+          }
+        }
+      }
+
+      function renderBadge() {
+        badgeLayer.innerHTML = '';
+        if (!lastBadge) return;
+        const pos = sqPos(lastBadge.sq);
+        const b = document.createElement('div');
+        b.className = 'sq-badge';
+        b.style.background = lastBadge.meta.color;
+        b.style.left = `${(pos.col + 0.8) * 12.5}%`;
+        b.style.top = `${(pos.row + 0.1) * 12.5}%`;
+        b.textContent = lastBadge.meta.sym;
+        badgeLayer.appendChild(b);
+      }
+
+      function renderArrows() {
+        arrowSvg.innerHTML = '';
+        if (!showArrows || !dualArrows.length) return;
+        let out = `<defs>
+          <marker id="mGold" markerWidth="4.4" markerHeight="4.4" refX="3.1" refY="2.2" orient="auto"><polygon points="0 0,4.4 2.2,0 4.4" fill="#f59e0b"/></marker>
+          <marker id="mGreen" markerWidth="4.4" markerHeight="4.4" refX="3.1" refY="2.2" orient="auto"><polygon points="0 0,4.4 2.2,0 4.4" fill="#10b981"/></marker>
+        </defs>`;
+        [...dualArrows].reverse().forEach(a => {
+          const fp = sqPos(a.from), tp = sqPos(a.to);
+          const x1 = fp.col * 100 + 50, y1 = fp.row * 100 + 50;
+          const x2 = tp.col * 100 + 50, y2 = tp.row * 100 + 50;
+          const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+          const ex = x2 - (dx / len) * 24, ey = y2 - (dy / len) * 24;
+          const is1 = a.rank === 1;
+          out += `<line class="arrow-line" x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${is1 ? 'rgba(245,158,11,0.92)' : 'rgba(16,185,129,0.88)'}" stroke-width="${is1 ? 15 : 12}" marker-end="url(#${is1 ? 'mGold' : 'mGreen'})"/>`;
+        });
+        arrowSvg.innerHTML = out;
+      }
+
+      function updateStatus() {
+        const leg = generateLegalMoves(state);
+        const chk = inCheck(state, state.turn);
+        const dot = document.getElementById('turnDot');
+        const st = document.getElementById('statusText');
+        dot.style.background = state.turn === 'w' ? '#fff' : '#18181f';
+        if (!leg.length) {
+          st.textContent = chk ? `Skakmat! ${state.turn === 'w' ? 'Hitam' : 'Putih'} Menang` : 'Seri (Stalemate)';
+        } else if (state.halfmove >= 100) {
+          st.textContent = 'Seri (Aturan 50 Langkah)';
+        } else if (chk) {
+          st.textContent = `Skak! Giliran ${state.turn === 'w' ? 'Putih' : 'Hitam'}`;
+        } else {
+          st.textContent = `Giliran ${state.turn === 'w' ? 'Putih' : 'Hitam'}`;
+        }
+        const ev = evaluate(state);
+        document.getElementById('evalBadge').textContent = fmtEval(ev);
+        document.getElementById('hudEval').textContent = fmtEval(ev);
+        const clamped = Math.max(-1000, Math.min(1000, ev));
+        document.getElementById('evalFill').style.height = `${50 + (clamped / 1000) * 45}%`;
+        syncBadges();
+      }
+
+      function syncBadges() {
+        const sf = getSf(), gm = getGm();
+        document.getElementById('hdrSfText').textContent = sf.short;
+        document.getElementById('sfActiveBadge').textContent = `Aktif: ${sf.short}`;
+        document.getElementById('hdrGmText').textContent = engineMode === 'mirror' ? gm.short : 'Mirror';
+        const prof = engineMode === 'stockfish' ? sf.short : (engineMode === 'mirror' ? `Mirror: ${gm.short}` : 'Human-Like');
+        document.getElementById('activeEnginePill').textContent = prof;
+        document.getElementById('hudProfile').textContent = `${prof} • ${targetElo}`;
+        document.getElementById('segHuman').classList.toggle('active', engineMode === 'human');
+        document.getElementById('segSf').classList.toggle('active', engineMode === 'stockfish');
+        document.getElementById('segGm').classList.toggle('active', engineMode === 'mirror');
+      }
+
+      function renderHistory() {
+        const box = document.getElementById('moveListBox');
+        if (!historyList.length) {
+          box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:11px;padding:18px 0;">Belum ada langkah.</div>';
+          document.getElementById('accWhite').textContent = '-';
+          document.getElementById('accBlack').textContent = '-';
+          return;
+        }
+        let wSum = 0, wC = 0, bSum = 0, bC = 0;
+        let html = '<table class="move-table mono"><tbody>';
+        for (let i = 0; i < historyList.length; i += 2) {
+          const w = historyList[i], b = historyList[i + 1];
+          const wm = CLASS_META[w.cls], bm = b ? CLASS_META[b.cls] : null;
+          wSum += wm.wt; wC++;
+          if (bm) { bSum += bm.wt; bC++; }
+          html += `<tr><td style="width:28px;color:var(--text-muted);font-weight:700;">${Math.floor(i / 2) + 1}.</td><td>${w.san} <span style="color:${wm.color}">${wm.sym}</span></td><td>${b ? `${b.san} <span style="color:${bm.color}">${bm.sym}</span>` : ''}</td></tr>`;
+        }
+        html += '</tbody></table>';
+        box.innerHTML = html;
+        box.scrollTop = box.scrollHeight;
+        document.getElementById('accWhite').textContent = wC ? `${(wSum / wC).toFixed(1)}%` : '-';
+        document.getElementById('accBlack').textContent = bC ? `${(bSum / bC).toFixed(1)}%` : '-';
+      }
+
+      function renderAll(instant) {
+        renderSquares();
+        if (instant) syncPieces();
+        renderBadge();
+        renderArrows();
+        updateStatus();
+        renderHistory();
+      }
+
+      function runAnalysis(delayMs, playReply) {
+        clearTimeout(searchTimer);
+        const tag = document.getElementById('thinkTag');
+        if (tag) tag.style.display = 'inline-block';
+        const seq = ++searchSeq;
+
+        searchTimer = setTimeout(() => {
+          if (seq !== searchSeq) return;
+          const res = searchTopMoves(state, { elo: targetElo, mode: engineMode, sf: getSf(), gm: getGm() });
+          if (tag) tag.style.display = 'none';
+          const cands = res.candidates || [];
+          lastBestEval = cands[0] ? cands[0].score : res.evalScore;
+
+          dualArrows = [];
+          if (cands[0]) dualArrows.push({ rank: 1, from: cands[0].move.from, to: cands[0].move.to });
+          if (cands[1]) dualArrows.push({ rank: 2, from: cands[1].move.from, to: cands[1].move.to });
+          renderArrows();
+
+          const h1 = cands[0], h2 = cands[1];
+          document.getElementById('h1San').textContent = h1 ? h1.san : '-';
+          document.getElementById('h1Eval').textContent = h1 ? fmtEval(h1.score) : '';
+          document.getElementById('h1Note').textContent = h1 ? `Emas #1 • ${engineMode === 'mirror' ? getGm().short : 'Elo ' + targetElo}` : '-';
+          document.getElementById('h2San').textContent = h2 ? h2.san : '-';
+          document.getElementById('h2Eval').textContent = h2 ? fmtEval(h2.score) : '';
+          document.getElementById('h2Note').textContent = h2 ? 'Hijau #2 • Alternatif' : '-';
+
+          document.getElementById('hudBest1').textContent = h1 ? `${h1.san} (${fmtEval(h1.score)})` : '-';
+          document.getElementById('hudBest2').textContent = h2 ? `${h2.san} (${fmtEval(h2.score)})` : '-';
+
+          const cl = document.getElementById('candList');
+          cl.innerHTML = cands.map((c, i) => `
+            <div class="hud-row" style="background:var(--surface-2);border:1px solid var(--border);border-left:3px solid ${i === 0 ? 'var(--gold)' : (i === 1 ? 'var(--green)' : 'var(--accent)')};">
+              <span class="mono" style="font-weight:800;">#${i + 1} ${c.san}</span>
+              <span class="mono" style="color:var(--text-muted);">${fmtEval(c.score)}</span>
+            </div>`).join('') || '<div style="font-size:11px;color:var(--text-muted);">Permainan selesai.</div>';
+
+          if (playReply && cands[0] && botAuto) {
+            setTimeout(() => { if (seq === searchSeq && botAuto) executeMove(cands[0].move); }, 260);
+          }
+        }, delayMs);
+      }
+
+      function executeMove(mv) {
+        const prevState = cloneState(state);
+        const nextState = applyMoveRaw(state, mv);
+        const san = buildSAN(state, mv, nextState);
+        const beforeEval = lastBestEval;
+        const afterEval = evaluate(nextState);
+
+        undoStack.push({ state: prevState, lastMove, lastBadge });
+        state = nextState;
+
+        // Classify move
+        const histKey = historyList.map(h => h.san).concat(san).join(' ');
+        let clsKey = 'good', reason = 'Langkah solid untuk posisi saat ini.';
+        if (OPENINGS[histKey] && historyList.length < 6) {
+          clsKey = 'book'; reason = `Langkah teori standar: ${OPENINGS[histKey]}.`;
+        } else if (san.includes('#')) {
+          clsKey = 'brilliant'; reason = 'Skakmat langsung!';
+        } else {
+          const delta = mv.color === 'w' ? (afterEval - beforeEval) : (beforeEval - afterEval);
+          if (delta >= 120 && mv.cap) { clsKey = 'brilliant'; reason = 'Taktik brilian yang memenangkan keuntungan besar!'; }
+          else if (delta >= -20) { clsKey = 'best'; reason = 'Langkah terbaik sesuai evaluasi saat ini.'; }
+          else if (delta >= -55) { clsKey = 'good'; reason = 'Langkah bagus dan konsisten.'; }
+          else if (delta >= -100) { clsKey = 'decent'; reason = 'Cukup lumayan, menjaga posisi tetap aman.'; }
+          else if (delta >= -180) { clsKey = 'inaccuracy'; reason = 'Kurang akurat; ada langkah yang lebih kuat.'; }
+          else if (delta >= -320) { clsKey = 'mistake'; reason = 'Kesalahan; lawan berpeluang membalikkan keadaan.'; }
+          else { clsKey = 'blunder'; reason = 'Blunder! Kehilangan materi atau keunggulan besar.'; }
+        }
+        const meta = CLASS_META[clsKey];
+        historyList.push({ san, cls: clsKey, reason });
+        lastMove = { from: mv.from, to: mv.to };
+        lastBadge = { sq: mv.to, meta };
+
+        document.getElementById('feedbackCard').style.borderLeftColor = meta.color;
+        const fb = document.getElementById('fbBadge');
+        fb.style.background = meta.color; fb.textContent = meta.sym;
+        document.getElementById('fbTitle').textContent = `${meta.label} (${san})`;
+        document.getElementById('fbDesc').textContent = reason;
+        document.getElementById('hudNote').textContent = `${meta.sym} ${meta.label}: ${san} — ${reason}`;
+
+        const legNext = generateLegalMoves(state);
+        if (!legNext.length) AudioFX.over();
+        else if (mv.promo) AudioFX.promote();
+        else if (inCheck(state, state.turn)) AudioFX.check();
+        else if (mv.castle) AudioFX.castle();
+        else if (mv.cap) AudioFX.capture();
+        else AudioFX.move();
+
+        selectedSq = null; legalForSel = []; dualArrows = [];
+        renderAll(false);
+        // Smooth glide animation
+        const fromNode = piecesLayer.querySelector(`.piece-node[data-sq="${mv.from}"]`);
+        const capNode = piecesLayer.querySelector(`.piece-node[data-sq="${mv.to}"]`);
+        if (capNode && capNode !== fromNode) { capNode.classList.add('fade-out'); setTimeout(() => capNode.remove(), 140); }
+        if (fromNode) {
+          const pos = sqPos(mv.to);
+          requestAnimationFrame(() => { fromNode.style.transform = `translate3d(${pos.col * 100}%, ${pos.row * 100}%, 0)`; });
+        }
+        setTimeout(syncPieces, 190);
+
+        const isBotTurn = botAuto && state.turn === 'b' && legNext.length > 0;
+        if (legNext.length > 0) runAnalysis(40, isBotTurn);
+      }
+
+      // ============================================================
+      // 9. BOARD INTERACTION (CLICK & DRAG-DROP)
+      // ============================================================
+      let drag = null;
+      function pointToSq(cx, cy) {
+        const rect = boardWrap.getBoundingClientRect();
+        const x = cx - rect.left, y = cy - rect.top;
+        if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+        const dc = Math.floor((x / rect.width) * 8);
+        const dr = Math.floor((y / rect.height) * 8);
+        return rcToSq(flipped ? 7 - dr : dr, flipped ? 7 - dc : dc);
+      }
+
+      function tryMoveOrPromo(from, to) {
+        const opts = legalForSel.filter(m => m.from === from && m.to === to);
+        if (!opts.length) return false;
+        if (opts.some(m => m.promo)) {
+          pendingPromo = opts;
+          const box = document.getElementById('promoChoices');
+          box.innerHTML = '';
+          opts.forEach(o => {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.style.padding = '6px';
+            btn.innerHTML = SVGS[o.color + o.promo.toUpperCase()];
+            btn.onclick = () => {
+              document.getElementById('promoModal').classList.remove('open');
+              executeMove(o);
+              pendingPromo = null;
+            };
+            box.appendChild(btn);
+          });
+          document.getElementById('promoModal').classList.add('open');
+          return true;
+        }
+        executeMove(opts[0]);
+        return true;
+      }
+
+      boardWrap.addEventListener('pointerdown', (e) => {
+        const sq = pointToSq(e.clientX, e.clientY);
+        if (!sq) return;
+        if (selectedSq && tryMoveOrPromo(selectedSq, sq)) return;
+
+        const [r, c] = sqToRc(sq);
+        const p = state.board[r][c];
+        if (p && p[0] === state.turn) {
+          selectedSq = sq;
+          legalForSel = generateLegalMoves(state).filter(m => m.from === sq);
+          renderSquares();
+          const node = piecesLayer.querySelector(`.piece-node[data-sq="${sq}"]`);
+          if (node) {
+            const rect = boardWrap.getBoundingClientRect();
+            drag = { from: sq, node, rect, size: rect.width / 8, sx: e.clientX, sy: e.clientY, moved: false };
+            node.classList.add('dragging');
+            try { boardWrap.setPointerCapture(e.pointerId); } catch {}
+          }
+        } else {
+          selectedSq = null; legalForSel = []; renderSquares();
+        }
+      });
+
+      boardWrap.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true;
+        const px = e.clientX - drag.rect.left - drag.size / 2;
+        const py = e.clientY - drag.rect.top - drag.size / 2;
+        drag.node.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.1)`;
+      });
+
+      boardWrap.addEventListener('pointerup', (e) => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        d.node.classList.remove('dragging');
+        try { boardWrap.releasePointerCapture(e.pointerId); } catch {}
+        if (d.moved) {
+          const to = pointToSq(e.clientX, e.clientY);
+          if (to && tryMoveOrPromo(d.from, to)) return;
+        }
+        const pos = sqPos(d.from);
+        d.node.style.transform = `translate3d(${pos.col * 100}%, ${pos.row * 100}%, 0)`;
+      });
+
+      // ============================================================
+      // 10. LIBRARIES RENDER (STOCKFISH & GM MIRROR)
+      // ============================================================
+      function renderSfLibrary() {
+        const q = sfQuery.trim().toLowerCase();
+        let list = SF_LIST.filter(v => (sfEra === 'all' || v.era === sfEra) && (!q || v.name.toLowerCase().includes(q) || String(v.year).includes(q) || v.desc.toLowerCase().includes(q)));
+        list.sort((a, b) => sfSortNew ? (b.year - a.year || b.elo - a.elo) : (a.year - b.year || a.elo - b.elo));
+        document.getElementById('sfGrid').innerHTML = list.map(v => {
+          const act = v.id === activeSfId && engineMode === 'stockfish';
+          return `<div class="lib-card ${act ? 'active' : ''}">
+            <div class="lib-top">
+              <div><h3 class="lib-title">${v.name}</h3><span class="lib-meta">${v.year} • ~${v.elo} Elo</span></div>
+              <button class="btn ${act ? 'btn-soft' : 'btn-accent'} sf-pick" type="button" data-id="${v.id}">${act ? '✓ Aktif' : 'Pilih'}</button>
+            </div>
+            <p class="lib-desc">${v.desc}</p>
+            <div><span class="era-pill">${v.eraLabel}</span></div>
+          </div>`;
+        }).join('');
+        document.querySelectorAll('.sf-pick').forEach(btn => {
+          btn.onclick = () => {
+            activeSfId = btn.dataset.id;
+            safeSet('chess_sf_id', activeSfId);
+            engineMode = 'stockfish';
+            syncBadges(); renderSfLibrary();
+            showToast(`Aktif: ${getSf().name}`);
+            runAnalysis(30, false);
+          };
+        });
+      }
+
+      function renderGmLibrary() {
+        const q = gmQuery.trim().toLowerCase();
+        let list = GM_LIST.filter(g => (gmEra === 'all' || g.era === gmEra) && (!q || g.name.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q)));
+        if (gmSort === 'elo') list.sort((a, b) => b.elo - a.elo);
+        else if (gmSort === 'alpha') list.sort((a, b) => a.name.localeCompare(b.name));
+        else list.sort((a, b) => b.attack - a.attack);
+
+        document.getElementById('gmGrid').innerHTML = list.map(g => {
+          const act = g.id === activeGmId && engineMode === 'mirror';
+          return `<div class="lib-card ${act ? 'active' : ''}">
+            <div class="lib-top">
+              <div><h3 class="lib-title">${g.name}</h3><span class="lib-meta">${g.tag} • Peak ${g.elo}</span></div>
+              <button class="btn ${act ? 'btn-soft' : 'btn-accent'} gm-pick" type="button" data-id="${g.id}">${act ? '✓ Aktif' : 'Mirror'}</button>
+            </div>
+            <p class="lib-desc">${g.desc}</p>
+            <div class="dna-grid">
+              <div>Serangan ${g.attack}<div class="dna-bar"><div class="dna-fill" style="width:${g.attack}%"></div></div></div>
+              <div>Posisional ${g.pos}<div class="dna-bar"><div class="dna-fill" style="width:${g.pos}%"></div></div></div>
+              <div>Taktikal ${g.tac}<div class="dna-bar"><div class="dna-fill" style="width:${g.tac}%"></div></div></div>
+              <div>Endgame ${g.end}<div class="dna-bar"><div class="dna-fill" style="width:${g.end}%"></div></div></div>
+            </div>
+          </div>`;
+        }).join('');
+        document.querySelectorAll('.gm-pick').forEach(btn => {
+          btn.onclick = () => {
+            activeGmId = btn.dataset.id;
+            safeSet('chess_gm_id', activeGmId);
+            engineMode = 'mirror';
+            if (document.getElementById('syncGmElo').checked) {
+              targetElo = getGm().elo;
+              document.getElementById('eloSlider').value = targetElo;
+              document.getElementById('eloDisplay').textContent = targetElo;
+            }
+            syncBadges(); renderGmLibrary();
+            showToast(`Mirroring: ${getGm().name}`);
+            runAnalysis(30, false);
+          };
+        });
+      }
+
+      // ============================================================
+      // 11. NAVIGATION, CONTROLS & BOOT
+      // ============================================================
+      function switchView(id) {
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+        window.scrollTo(0, 0);
+      }
+
+      document.getElementById('openSfBtn').onclick = () => { renderSfLibrary(); switchView('sfHubView'); };
+      document.getElementById('openGmBtn').onclick = () => { renderGmLibrary(); switchView('gmHubView'); };
+      document.getElementById('backFromSfBtn').onclick = () => switchView('boardView');
+      document.getElementById('backFromGmBtn').onclick = () => switchView('boardView');
+
+      document.getElementById('sfSearch').oninput = (e) => { sfQuery = e.target.value; renderSfLibrary(); };
+      document.getElementById('sfSortBtn').onclick = (e) => { sfSortNew = !sfSortNew; e.target.textContent = sfSortNew ? '↕ Terbaru' : '↕ Terlama'; renderSfLibrary(); };
+      document.querySelectorAll('#sfEraBox .chip').forEach(c => {
+        c.onclick = () => { sfEra = c.dataset.era; document.querySelectorAll('#sfEraBox .chip').forEach(x => x.classList.toggle('active', x === c)); renderSfLibrary(); };
+      });
+
+      document.getElementById('gmSearch').oninput = (e) => { gmQuery = e.target.value; renderGmLibrary(); };
+      document.getElementById('gmSort').onchange = (e) => { gmSort = e.target.value; renderGmLibrary(); };
+      document.querySelectorAll('#gmEraBox .chip').forEach(c => {
+        c.onclick = () => { gmEra = c.dataset.era; document.querySelectorAll('#gmEraBox .chip').forEach(x => x.classList.toggle('active', x === c)); renderGmLibrary(); };
+      });
+
+      // Theme Popover
+      const themePop = document.getElementById('themePopover');
+      document.getElementById('themeBtn').onclick = (e) => { e.stopPropagation(); themePop.classList.toggle('open'); };
+      document.getElementById('closeThemeBtn').onclick = () => themePop.classList.remove('open');
+      document.getElementById('modeDarkBtn').onclick = () => applyThemeMode('dark');
+      document.getElementById('modeLightBtn').onclick = () => applyThemeMode('light');
+      document.querySelectorAll('.swatch').forEach(sw => { sw.onclick = () => applyAccent(sw.dataset.color); });
+      document.getElementById('customColorInput').oninput = (e) => applyAccent(e.target.value);
+      document.addEventListener('click', (e) => { if (!e.target.closest('#themePopover') && !e.target.closest('#themeBtn')) themePop.classList.remove('open'); });
+
+      // Sound & Compact
+      document.getElementById('soundBtn').onclick = (e) => { AudioFX.on = !AudioFX.on; e.target.textContent = AudioFX.on ? '🔊' : '🔇'; showToast(AudioFX.on ? 'Suara aktif' : 'Suara dimatikan'); };
+      document.getElementById('compactBtn').onclick = () => { document.body.classList.toggle('compact'); showToast(document.body.classList.contains('compact') ? 'Mode HP 9:16 aktif' : 'Mode normal aktif'); };
+
+      // Overlay HUD Drag
+      const hud = document.getElementById('overlayHud');
+      const hudHandle = document.getElementById('hudDragHandle');
+      let hudD = null, hudOff = { x: 0, y: 0 };
+      document.getElementById('overlayBtn').onclick = () => hud.classList.toggle('open');
+      document.getElementById('hudCloseBtn').onclick = () => hud.classList.remove('open');
+      document.getElementById('hudMinBtn').onclick = () => hud.classList.toggle('min');
+      hudHandle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        hudD = { sx: e.clientX, sy: e.clientY, bx: hudOff.x, by: hudOff.y };
+        try { hudHandle.setPointerCapture(e.pointerId); } catch {}
+      });
+      hudHandle.addEventListener('pointermove', (e) => {
+        if (!hudD) return;
+        hudOff.x = hudD.bx + (e.clientX - hudD.sx);
+        hudOff.y = hudD.by + (e.clientY - hudD.sy);
+        hud.style.transform = `translate3d(${hudOff.x}px, ${hudOff.y}px, 0)`;
+      });
+      hudHandle.addEventListener('pointerup', (e) => { hudD = null; try { hudHandle.releasePointerCapture(e.pointerId); } catch {} });
+
+      // Board Controls
+      document.getElementById('undoBtn').onclick = () => {
+        const u = undoStack.pop(); if (!u) return;
+        state = u.state; lastMove = u.lastMove; lastBadge = u.lastBadge;
+        historyList.pop(); selectedSq = null; legalForSel = []; dualArrows = [];
+        renderAll(true); runAnalysis(30, false);
+      };
+      document.getElementById('resetBtn').onclick = () => {
+        state = parseFEN(START_FEN); undoStack = []; historyList = [];
+        lastMove = null; lastBadge = null; selectedSq = null; legalForSel = []; dualArrows = [];
+        renderAll(true); showToast('Papan direset'); runAnalysis(30, false);
+      };
+      document.getElementById('flipBtn').onclick = () => { flipped = !flipped; renderAll(true); };
+      document.getElementById('botBtn').onclick = (e) => {
+        botAuto = !botAuto;
+        e.target.textContent = botAuto ? '🤖 Bot: On' : '🤖 Bot: Off';
+        if (botAuto && state.turn === 'b') runAnalysis(40, true);
+      };
+      document.getElementById('arrowToggleBtn').onclick = (e) => { showArrows = !showArrows; e.target.classList.toggle('active', showArrows); renderArrows(); };
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === btn.dataset.tab));
+        };
+      });
+
+      // Engine mode & Elo
+      document.getElementById('segHuman').onclick = () => { engineMode = 'human'; syncBadges(); runAnalysis(30, false); };
+      document.getElementById('segSf').onclick = () => { engineMode = 'stockfish'; syncBadges(); runAnalysis(30, false); };
+      document.getElementById('segGm').onclick = () => { engineMode = 'mirror'; syncBadges(); runAnalysis(30, false); };
+
+      const eloSlider = document.getElementById('eloSlider');
+      function setElo(v) {
+        targetElo = parseInt(v, 10) || 1600;
+        eloSlider.value = targetElo;
+        document.getElementById('eloDisplay').textContent = targetElo;
+        document.querySelectorAll('#eloPresets .chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.elo, 10) === targetElo));
+        syncBadges(); runAnalysis(80, false);
+      }
+      eloSlider.oninput = (e) => setElo(e.target.value);
+      document.querySelectorAll('#eloPresets .chip').forEach(c => { c.onclick = () => setElo(c.dataset.elo); });
+
+      // FEN / PGN Modal
+      const fenModal = document.getElementById('fenModal');
+      document.getElementById('fenModalBtn').onclick = () => {
+        document.getElementById('fenInput').value = toFEN(state);
+        let pgn = '';
+        for (let i = 0; i < historyList.length; i += 2) {
+          pgn += `${Math.floor(i / 2) + 1}. ${historyList[i].san} ${historyList[i + 1] ? historyList[i + 1].san + ' ' : ''}`;
+        }
+        document.getElementById('pgnInput').value = pgn.trim();
+        fenModal.classList.add('open');
+      };
+      document.getElementById('closeFenModal').onclick = () => fenModal.classList.remove('open');
+      document.getElementById('copyFenBtn').onclick = () => {
+        const el = document.getElementById('fenInput'); el.select();
+        try { document.execCommand('copy'); showToast('FEN disalin!'); } catch { showToast('Gagal menyalin FEN'); }
+      };
+      document.getElementById('copyPgnBtn').onclick = () => {
+        const el = document.getElementById('pgnInput'); el.select();
+        try { document.execCommand('copy'); showToast('PGN disalin!'); } catch { showToast('Gagal menyalin PGN'); }
+      };
+      document.getElementById('loadFenBtn').onclick = () => {
+        const parsed = parseFEN(document.getElementById('fenInput').value);
+        if (!parsed) { showToast('FEN tidak valid'); return; }
+        state = parsed; undoStack = []; historyList = []; lastMove = null; lastBadge = null;
+        fenModal.classList.remove('open'); renderAll(true); runAnalysis(30, false); showToast('FEN dimuat!');
+      };
+
+      // Boot
+      // ============================================================
+      // 12. GOD CHESS LOGO & ICON LOADER (Fallback + Upload)
+      // ============================================================
+      const brandLogoImg = document.getElementById('brandLogoImg');
+      const brandLogoFallback = document.getElementById('brandLogoFallback');
+      const appFavicon = document.getElementById('appFavicon');
+      const appAppleIcon = document.getElementById('appAppleIcon');
+
+      const FALLBACK_ICON_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#141419"/><circle cx="32" cy="32" r="24" fill="none" stroke="#ff4d8d" stroke-width="2.5"/><path d="M16 42L12 22l12 10 8-16 8 16 12-10-4 20H16z" fill="#f59e0b"/><rect x="16" y="44" width="32" height="5" rx="2.5" fill="#ff4d8d"/></svg>'
+      );
+
+      function applyLogoSrc(src) {
+        if (!src) {
+          brandLogoImg.style.display = 'none';
+          brandLogoFallback.style.display = 'block';
+          if (appFavicon) appFavicon.href = FALLBACK_ICON_SVG;
+          if (appAppleIcon) appAppleIcon.href = FALLBACK_ICON_SVG;
+          return;
+        }
+        brandLogoFallback.style.display = 'none';
+        brandLogoImg.style.display = 'block';
+        brandLogoImg.src = src;
+        if (appFavicon) appFavicon.href = src;
+        if (appAppleIcon) appAppleIcon.href = src;
+      }
+
+      brandLogoImg.onerror = () => {
+        brandLogoImg.style.display = 'none';
+        brandLogoFallback.style.display = 'block';
+        if (appFavicon) appFavicon.href = FALLBACK_ICON_SVG;
+        if (appAppleIcon) appAppleIcon.href = FALLBACK_ICON_SVG;
+      };
+
+      const savedLogo = safeGet('god_chess_logo', '');
+      if (savedLogo) applyLogoSrc(savedLogo);
+
+      const logoUploadInput = document.getElementById('logoUploadInput');
+      if (logoUploadInput) {
+        logoUploadInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = reader.result;
+            applyLogoSrc(dataUrl);
+            try {
+              if (dataUrl.length < 1800000) localStorage.setItem('god_chess_logo', dataUrl);
+            } catch {}
+            showToast('Logo God Chess berhasil diperbarui!');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const logoResetBtn = document.getElementById('logoResetBtn');
+      if (logoResetBtn) {
+        logoResetBtn.onclick = () => {
+          try { localStorage.removeItem('god_chess_logo'); } catch {}
+          applyLogoSrc('logo.png');
+          showToast('Logo dikembalikan ke default');
+        };
+      }
+
+      applyThemeMode(safeGet('chess_theme_mode', 'dark'));
+      applyAccent(safeGet('chess_accent', '#ff4d8d'));
+      renderAll(true);
+      runAnalysis(40, false);
+    })();
+  </script>
+</body>
+</html>
